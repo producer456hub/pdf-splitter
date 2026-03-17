@@ -1,4 +1,5 @@
 import os
+import shutil
 import tempfile
 import threading
 from pathlib import Path
@@ -24,13 +25,13 @@ def split_pdf(
     max_size_bytes = int(max_size_mb * 1024 * 1024)
     file_size = os.path.getsize(input_path)
 
-    if file_size <= max_size_bytes:
-        return []
-
     reader = PdfReader(input_path)
 
     if reader.is_encrypted:
-        raise ValueError("Cannot split encrypted PDF.")
+        raise ValueError("Cannot split encrypted PDF")
+
+    if file_size <= max_size_bytes:
+        return []
 
     total_pages = len(reader.pages)
 
@@ -80,7 +81,6 @@ def split_pdf(
             if on_progress:
                 on_progress(current_page / total_pages)
     finally:
-        import shutil
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
     return output_paths
