@@ -119,22 +119,36 @@ def _measure_chunk(reader, start, end, tmp_dir):
 
 
 def _shrink_chunk(reader, start, end, max_size_bytes, tmp_dir):
-    """Remove pages from the end until the chunk fits under the limit."""
-    current_end = end
-    while current_end > start + 1:
-        current_end -= 1
-        size = _measure_chunk(reader, start, current_end, tmp_dir)
+    """Binary search to find the most pages that fit under the limit."""
+    low = start + 1
+    high = end
+    best = start + 1  # worst case: single page
+
+    while low <= high:
+        mid = (low + high) // 2
+        size = _measure_chunk(reader, start, mid, tmp_dir)
         if size <= max_size_bytes:
-            return current_end - start
-    return 1
+            best = mid
+            low = mid + 1
+        else:
+            high = mid - 1
+
+    return best - start
 
 
 def _expand_chunk(reader, start, end, total_pages, max_size_bytes, tmp_dir):
-    """Try adding more pages while staying under the limit."""
-    current_end = end
-    while current_end < total_pages:
-        current_end += 1
-        size = _measure_chunk(reader, start, current_end, tmp_dir)
-        if size > max_size_bytes:
-            return current_end - 1 - start
-    return current_end - start
+    """Binary search to add more pages while staying under the limit."""
+    low = end
+    high = total_pages
+    best = end
+
+    while low <= high:
+        mid = (low + high) // 2
+        size = _measure_chunk(reader, start, mid, tmp_dir)
+        if size <= max_size_bytes:
+            best = mid
+            low = mid + 1
+        else:
+            high = mid - 1
+
+    return best - start
