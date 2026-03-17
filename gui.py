@@ -115,7 +115,7 @@ class PdfSplitterApp:
             self.root.after(0, self._finish, f"Error: {e}")
 
     def _on_progress(self, fraction):
-        self.progress_var.set(fraction)
+        self.root.after(0, self.progress_var.set, fraction)
 
     def _on_warning(self, message):
         self._warnings.append(message)
